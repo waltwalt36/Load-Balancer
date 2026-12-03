@@ -9,15 +9,22 @@ fn main() {
 
     let (mut stream, address) = incoming.unwrap();
     println!("Client has connected from {address:?}!");
-
+    
+    let mut bytes = 1;
     let mut buffer = [0u8; 1024];
-    let bytes = stream.read(&mut buffer).unwrap();
 
-    let slice = &buffer[..bytes];
-    let word = std::str::from_utf8(&slice).unwrap();
+    while bytes != 0 {
+        bytes = stream.read(&mut buffer).unwrap();
 
-    println!("Bytes recieved: {bytes:?}");
-    println!("Text received: {word:?}");
+        if bytes == 0{
+            break;
+        }
 
-    stream.write_all(slice).unwrap();
+        let slice = &buffer[..bytes];
+
+        println!("Bytes recieved: {bytes:?}");
+
+        stream.write_all(slice).unwrap();
+    }
+    println!("Connection ended");
 }
