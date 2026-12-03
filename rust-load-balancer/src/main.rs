@@ -5,7 +5,7 @@ use std::io::Write;
 fn main() {
     let listener = TcpListener::bind("127.0.0.1:8080").unwrap();
     println!("Server is listening...");
-    while true{
+    loop {
         let incoming = listener.accept();
 
         let (mut stream, address) = incoming.unwrap();
