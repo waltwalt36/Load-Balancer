@@ -1,0 +1,31 @@
+use std::net::TcpListener;
+use std::net::TcpStream;
+use std::thread;
+use std::io;
+
+fn main() {
+    let listener = TcpListener::bind("127.0.0.1:8080").unwrap();
+    println!("Server is listening...");
+
+    loop {
+        let incoming_connection = listener.accept();
+        let (mut incoming_stream, address) = incoming_connection.unwrap();
+
+        println!("Client has connected from {address:?}!");
+
+        let mut outgoing_connection = TcpStream::connect("127.0.0.1:8081").unwrap();
+
+        // Cloned streams
+        let mut cloned_incoming = incoming_stream.try_clone().unwrap();
+        let mut cloned_outgoing = outgoing_connection.try_clone().unwrap();
+
+        // Spawn two threads
+        thread::spawn(move || {
+            io::copy(&mut incoming_stream, &mut outgoing_connection);
+        });
+
+        thread::spawn(move || {
+            io::copy(&mut cloned_outgoing, &mut cloned_incoming);
+        });        
+    }
+}

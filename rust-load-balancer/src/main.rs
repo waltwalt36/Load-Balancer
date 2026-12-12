@@ -5,7 +5,7 @@ use std::thread;
 
 fn main() {
     // Create a TCP listener by binding to port 8080
-    let listener = TcpListener::bind("127.0.0.1:8080").unwrap();
+    let listener = TcpListener::bind("127.0.0.1:8081").unwrap();
     println!("Server is listening...");
 
     loop {
