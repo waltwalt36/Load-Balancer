@@ -1,5 +1,6 @@
 use std::net::TcpListener;
 use std::net::TcpStream;
+use std::net::Shutdown;
 use std::thread;
 use std::io;
 
@@ -21,11 +22,31 @@ fn main() {
 
         // Spawn two threads
         thread::spawn(move || {
-            io::copy(&mut incoming_stream, &mut outgoing_connection);
+            match io::copy(&mut incoming_stream, &mut outgoing_connection){
+                Ok(bytes) => {
+                    println!("Bytes transferred: {bytes}");
+                    
+                    match incoming_stream.shutdown(Shutdown::Write){
+                        Ok(()) => println!("Write side shut down successfully"),
+                        Err(e) => println!("{e}"),
+                    }
+                }
+                Err(e) => println!("{e}"),
+            }
         });
 
         thread::spawn(move || {
-            io::copy(&mut cloned_outgoing, &mut cloned_incoming);
+            match io::copy(&mut cloned_outgoing, &mut cloned_incoming){
+                Ok(bytes) => {
+                    println!("Bytes transferred: {bytes}");
+
+                    match cloned_incoming.shutdown(Shutdown::Write){
+                        Ok(()) => println!("Write side shut down successfully"),
+                        Err(e) => println!("{e}"),
+                    }
+                }
+                Err(e) => println!("{e}"),
+            }
         });        
     }
 }
