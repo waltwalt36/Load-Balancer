@@ -4,7 +4,7 @@ use std::io::Write;
 use std::thread;
 
 fn main() {
-    // Create a TCP listener by binding to port 8080
+    // Create a TCP listener by binding to port 8081
     let listener = TcpListener::bind("127.0.0.1:8081").unwrap();
     println!("Server is listening...");
 
@@ -29,7 +29,7 @@ fn main() {
         
                 let slice = &buffer[..bytes];
     
-                println!("Bytes recieved: {bytes:?}");
+                println!("Bytes recieved at server a: {bytes:?}");
     
                 stream.write_all(slice).unwrap();
             };

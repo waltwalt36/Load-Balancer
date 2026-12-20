@@ -8,13 +8,26 @@ fn main() {
     let listener = TcpListener::bind("127.0.0.1:8080").unwrap();
     println!("Server is listening...");
 
+    let backends = [
+        "127.0.0.1:8081",
+        "127.0.0.1:8082",
+        "127.0.0.1:8083",
+    ];
+    
+    let mut counter = 0;
+
     loop {
         let incoming_connection = listener.accept();
         let (mut incoming_stream, address) = incoming_connection.unwrap();
-
+        
         println!("Client has connected from {address:?}!");
+        
+        let index = counter % backends.len();
+        let backend_address = backends[index];
 
-        let mut outgoing_connection = TcpStream::connect("127.0.0.1:8081").unwrap();
+        counter = (counter + 1) % backends.len();
+
+        let mut outgoing_connection = TcpStream::connect(backend_address).unwrap();
 
         // Cloned streams
         let mut cloned_incoming = incoming_stream.try_clone().unwrap();
@@ -26,7 +39,7 @@ fn main() {
                 Ok(bytes) => {
                     println!("Bytes transferred: {bytes}");
                     
-                    match incoming_stream.shutdown(Shutdown::Write){
+                    match outgoing_connection.shutdown(Shutdown::Write){
                         Ok(()) => println!("Write side shut down successfully"),
                         Err(e) => println!("{e}"),
                     }
