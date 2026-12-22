@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use std::net::TcpListener;
 use std::net::TcpStream;
 use std::net::Shutdown;
@@ -8,13 +10,22 @@ fn main() {
     let listener = TcpListener::bind("127.0.0.1:8080").unwrap();
     println!("Server is listening...");
 
-    let backends = [
-        "127.0.0.1:8081",
-        "127.0.0.1:8082",
-        "127.0.0.1:8083",
-    ];
+    let backends = Arc::new(Mutex::new(HashMap::<&str, usize>::new()));
     
-    let mut counter = 0;
+    {
+        let mut map = backends.lock().unwrap();
+
+        map.insert("127.0.0.1:8081", 0);
+        map.insert("127.0.0.1:8082", 0);
+        map.insert("127.0.0.1:8083", 0);
+
+
+        for (address, count) in map.iter(){
+            println!("{address}: {count}");
+        }
+    }
+    
+    /* let mut counter = 0;
 
     loop {
         let incoming_connection = listener.accept();
@@ -22,12 +33,12 @@ fn main() {
         
         println!("Client has connected from {address:?}!");
         
-        let index = counter % backends.len();
-        let backend_address = backends[index];
+        //let index = counter % backends.len();
+        //let backend_address = backends[index];
 
-        counter = (counter + 1) % backends.len();
+        //counter = (counter + 1) % backends.len();
 
-        let mut outgoing_connection = TcpStream::connect(backend_address).unwrap();
+        //let mut outgoing_connection = TcpStream::connect(backend_address).unwrap();
 
         // Cloned streams
         let mut cloned_incoming = incoming_stream.try_clone().unwrap();
@@ -61,5 +72,5 @@ fn main() {
                 Err(e) => println!("{e}"),
             }
         });        
-    }
+    } */
 }
